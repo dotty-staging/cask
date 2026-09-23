@@ -47,7 +47,7 @@ object Macros {
     idents.foreach{
       case deff @ DefDef(Name(idx), _, _, _) =>
         val expr = Ref(deff.symbol).asExpr
-        defaults += (params(idx.toInt - 1) -> expr)
+        defaults += (params(idx.nn.toInt - 1) -> expr)
       case _ =>
     }
 

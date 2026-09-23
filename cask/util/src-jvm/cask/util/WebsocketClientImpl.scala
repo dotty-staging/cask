@@ -1,9 +1,10 @@
 package cask.util
 import org.java_websocket.client.WebSocketClient
 import org.java_websocket.handshake.ServerHandshake
+import scala.compiletime.uninitialized
 
 abstract class WebsocketClientImpl(url: String) extends WebsocketBase{
-  var websocket: Client = null
+  var websocket: Client = uninitialized
   var closed = false
   def connect(): Unit = {
     assert(closed == false)

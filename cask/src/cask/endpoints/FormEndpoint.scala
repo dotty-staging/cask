@@ -17,7 +17,7 @@ object FormReader{
 
     override def remainingPathSegments: Boolean = implicitly[QueryParamReader[T]].remainingPathSegments
     def read(ctx: Request, label: String, input: Seq[FormEntry]) = {
-      implicitly[QueryParamReader[T]].read(ctx, label, if (input == null) null else input.map(_.valueOrFileName))
+      implicitly[QueryParamReader[T]].read(ctx, label, if (input == null) null.asInstanceOf[Seq[String]] else input.map(_.valueOrFileName))
     }
   }
 

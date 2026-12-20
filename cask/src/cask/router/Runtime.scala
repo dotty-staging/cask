@@ -31,7 +31,7 @@ object Runtime{
   def makeReadCall[I, C](dict: Map[String, I],
                          ctx: C,
                          default: => Option[Any],
-                         arg: ArgSig[I, _, _, C]) = {
+                         arg: ArgSig[I, ?, ?, C]) = {
     arg.reads.arity match{
       case 0 =>
         tryEither(

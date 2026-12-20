@@ -9,12 +9,12 @@ object Macros {
     * This replicates EndpointMetadata.seqify, but in a macro where error
     * positions can be controlled.
     */
-  def checkDecorators(using Quotes)(decorators: List[Expr[Decorator[_, _, _, _]]]): Boolean = {
+  def checkDecorators(using Quotes)(decorators: List[Expr[Decorator[?, ?, ?, ?]]]): Boolean = {
     import quotes.reflect._
 
     var hasErrors = false
 
-    def check(prevOuter: TypeRepr, decorators: List[Expr[Decorator[_, _, _, _]]]): Unit =
+    def check(prevOuter: TypeRepr, decorators: List[Expr[Decorator[?, ?, ?, ?]]]): Unit =
       decorators match {
         case Nil =>
         case '{ $d: Decorator[outer, inner, _, _] } :: tail =>
@@ -56,9 +56,9 @@ object Macros {
 
   /** Summon the reader for a parameter. */
   def summonReader(using Quotes)(
-    decorator: Expr[Decorator[_,_,_,_]],
+    decorator: Expr[Decorator[?,?,?,?]],
     param: quotes.reflect.Symbol
-  ): Expr[ArgReader[_, _, _]] = {
+  ): Expr[ArgReader[?, ?, ?]] = {
     import quotes.reflect._
 
 
@@ -81,7 +81,7 @@ object Macros {
         '{???}
       case Some(expr) => expr
     }
-    reader.asInstanceOf[Expr[ArgReader[_,_,_]]]
+    reader.asInstanceOf[Expr[ArgReader[?,?,?]]]
   }
 
   /** Call a method given by its symbol.
@@ -106,7 +106,7 @@ object Macros {
   def call(using Quotes)(
     method: quotes.reflect.Symbol,
     argss: Expr[Seq[Seq[Any]]]
-  ): Expr[_] = {
+  ): Expr[?] = {
     import quotes.reflect._
     val paramss = method.paramSymss
 
@@ -143,7 +143,7 @@ object Macros {
     */
   def convertToResponse(using Quotes)(
     method: quotes.reflect.Symbol,
-    endpoint: Expr[Endpoint[_, _, _, _]],
+    endpoint: Expr[Endpoint[?, ?, ?, ?]],
     result: Expr[Any]
   ): Expr[Any] = {
     import quotes.reflect._
@@ -188,8 +188,8 @@ object Macros {
 
   def extractMethod[Cls: Type](using q: Quotes)(
     method: quotes.reflect.Symbol,
-    decorators: List[Expr[Decorator[_, _, _, _]]], // these must also include the endpoint
-    endpoint: Expr[Endpoint[_, _, _, _]]
+    decorators: List[Expr[Decorator[?, ?, ?, ?]]], // these must also include the endpoint
+    endpoint: Expr[Endpoint[?, ?, ?, ?]]
   ): Expr[EntryPoint[Cls, Any]] = {
     import quotes.reflect._
 
@@ -200,7 +200,7 @@ object Macros {
 
       // sometimes we have more params than annotated decorators, for example if
       // there are global decorators
-      val decorator: Option[Expr[Decorator[_, _, _, _]]] = decorators.lift(idx)
+      val decorator: Option[Expr[Decorator[?, ?, ?, ?]]] = decorators.lift(idx)
 
       val exprs1 = for (param <- params) yield {
         val paramTree = param.tree.asInstanceOf[ValDef]
@@ -258,7 +258,7 @@ object Macros {
           clazz: Cls,
           ctxs: Seq[Any],
           argss: Seq[Map[String, Any]],
-          sigss: Seq[Seq[ArgSig[Any, _, _, Any]]]
+          sigss: Seq[Seq[ArgSig[Any, ?, ?, Any]]]
         ) => {
           val parsedArgss: Seq[Seq[Either[Seq[cask.router.Result.ParamError], Any]]] =
             sigss.lazyZip(argss).lazyZip(ctxs).map { case (sigs, args, ctx) =>

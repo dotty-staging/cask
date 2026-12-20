@@ -47,7 +47,7 @@ object Result{
      * Invoking the [[EntryPoint]] failed because the arguments provided
      * did not line up with the arguments expected
      */
-    case class MismatchedArguments(missing: Seq[ArgSig[_, _, _, _]],
+    case class MismatchedArguments(missing: Seq[ArgSig[?, ?, ?, ?]],
                                    unknown: Seq[String]) extends Error
     /**
      * Invoking the [[EntryPoint]] failed because there were problems
@@ -62,11 +62,11 @@ object Result{
      * Something went wrong trying to de-serialize the input parameter;
      * the thrown exception is stored in [[ex]]
      */
-    case class Invalid(arg: ArgSig[_, _, _, _], value: String, ex: Throwable) extends ParamError
+    case class Invalid(arg: ArgSig[?, ?, ?, ?], value: String, ex: Throwable) extends ParamError
     /**
      * Something went wrong trying to evaluate the default value
      * for this input parameter
      */
-    case class DefaultFailed(arg: ArgSig[_, _, _, _], ex: Throwable) extends ParamError
+    case class DefaultFailed(arg: ArgSig[?, ?, ?, ?], ex: Throwable) extends ParamError
   }
 }

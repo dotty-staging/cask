@@ -6,7 +6,7 @@ import cask.internal.Util.literalize
 import cask.router.{ArgSig, EntryPoint, Result}
 
 object ErrorMsgs {
-  def getLeftColWidth(items: Seq[ArgSig[_, _, _,_]]) = {
+  def getLeftColWidth(items: Seq[ArgSig[?, ?, ?,?]]) = {
     items.map(_.name.length + 2) match{
       case Nil => 0
       case x => x.max
@@ -14,7 +14,7 @@ object ErrorMsgs {
   }
 
   def renderArg[T](base: T,
-                   arg: ArgSig[_, T, _, _],
+                   arg: ArgSig[?, T, ?, ?],
                    leftOffset: Int,
                    wrappedWidth: Int): (String, String) = {
     val suffix = arg.default match{
@@ -34,7 +34,7 @@ object ErrorMsgs {
   }
 
   def formatMainMethodSignature[T](base: T,
-                                   main: EntryPoint[T, _],
+                                   main: EntryPoint[T, ?],
                                    leftIndent: Int,
                                    leftColWidth: Int) = {
     // +2 for space on right of left col
@@ -57,7 +57,7 @@ object ErrorMsgs {
        |${argStrings.map(_ + "\n").mkString}""".stripMargin
   }
 
-  def formatInvokeError[T](base: T, route: EntryPoint[T, _], x: Result.Error): String = {
+  def formatInvokeError[T](base: T, route: EntryPoint[T, ?], x: Result.Error): String = {
     def expectedMsg = formatMainMethodSignature(base: T, route, 0, 0)
 
     x match{

@@ -34,10 +34,10 @@ object Decorator{
    * used as the first argument list.
    */
   def invoke[T](ctx: Request,
-                endpoint: Endpoint[_, _, _, _],
-                entryPoint: EntryPoint[T, _],
+                endpoint: Endpoint[?, ?, ?, ?],
+                entryPoint: EntryPoint[T, ?],
                 routes: T,
-                remainingDecorators: List[Decorator[_, _, _, _]],
+                remainingDecorators: List[Decorator[?, ?, ?, ?]],
                 inputContexts: List[Any],
                 bindings: List[Map[String, Any]]): Result[Any] = try {
     remainingDecorators match {

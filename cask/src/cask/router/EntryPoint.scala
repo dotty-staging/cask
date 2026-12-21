@@ -14,19 +14,19 @@ import scala.collection.mutable
  * calling a Scala method.
  */
 case class EntryPoint[T, C](name: String,
-                            argSignatures: Seq[Seq[ArgSig[_, T, _, C]]],
+                            argSignatures: Seq[Seq[ArgSig[?, T, ?, C]]],
                             doc: Option[String],
-                            invoke0: (T, Seq[C], Seq[Map[String, Any]], Seq[Seq[ArgSig[Any, _, _, C]]]) => Result[Any]){
+                            invoke0: (T, Seq[C], Seq[Map[String, Any]], Seq[Seq[ArgSig[Any, ?, ?, C]]]) => Result[Any]){
 
   val firstArgs = argSignatures.head
     .map(x => x.name -> x)
-    .toMap[String, ArgSig[_, T, _, C]]
+    .toMap[String, ArgSig[?, T, ?, C]]
 
   def invoke(target: T,
              ctxs: Seq[C],
              paramLists: Seq[Map[String, Any]]): Result[Any] = {
 
-    val missing = mutable.Buffer.empty[ArgSig[_, T, _, C]]
+    val missing = mutable.Buffer.empty[ArgSig[?, T, ?, C]]
 
     val unknown = paramLists.head.keys.filter(!firstArgs.contains(_))
 
@@ -44,7 +44,7 @@ case class EntryPoint[T, C](name: String,
         target,
         ctxs,
         paramLists,
-        argSignatures.asInstanceOf[Seq[Seq[ArgSig[Any, _, _, C]]]]
+        argSignatures.asInstanceOf[Seq[Seq[ArgSig[Any, ?, ?, C]]]]
       )
       catch{case e: Throwable => Result.Error.Exception(e)}
     }

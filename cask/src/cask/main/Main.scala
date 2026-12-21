@@ -28,7 +28,7 @@ class MainRoutes extends Main with Routes{
   * application-wide properties.
   */
 abstract class Main{
-  def mainDecorators: Seq[Decorator[_, _, _, _]] = Nil
+  def mainDecorators: Seq[Decorator[?, ?, ?, ?]] = Nil
   def allRoutes: Seq[Routes]
   def port: Int = 8080
   def host: String = "localhost"
@@ -77,7 +77,7 @@ abstract class Main{
   def handleMethodNotAllowed(req: Request): Response.Raw = Main.defaultHandleMethodNotAllowed(req)
 
   def handleEndpointError(routes: Routes,
-                          metadata: EndpointMetadata[_],
+                          metadata: EndpointMetadata[?],
                           e: cask.router.Result.Error,
                           req: Request): Response.Raw = {
     Main.defaultHandleError(routes, metadata, e, debugMode, req)
@@ -106,12 +106,12 @@ object Main {
    * */
   val VIRTUAL_THREAD_ENABLED = "cask.virtual-threads.enabled"
 
-  class DefaultHandler(dispatchTrie: DispatchTrie[Map[String, (Routes, EndpointMetadata[_])]],
-                       mainDecorators: Seq[Decorator[_, _, _, _]],
+  class DefaultHandler(dispatchTrie: DispatchTrie[Map[String, (Routes, EndpointMetadata[?])]],
+                       mainDecorators: Seq[Decorator[?, ?, ?, ?]],
                        debugMode: Boolean,
                        handleNotFound: Request => Response.Raw,
                        handleMethodNotAllowed: Request => Response.Raw,
-                       handleError: (Routes, EndpointMetadata[_], Result.Error, Request) => Response.Raw)
+                       handleError: (Routes, EndpointMetadata[?], Result.Error, Request) => Response.Raw)
                       (implicit log: Logger) extends HttpHandler() {
     def handleRequest(exchange: HttpServerExchange): Unit = try {
       //        println("Handling Request: " + exchange.getRequestPath)
@@ -149,7 +149,7 @@ object Main {
               Decorator.invoke(
                 req,
                 metadata.endpoint,
-                metadata.entryPoint.asInstanceOf[EntryPoint[Routes, _]],
+                metadata.entryPoint.asInstanceOf[EntryPoint[Routes, ?]],
                 routes,
                 (mainDecorators ++ routes.decorators ++ metadata.decorators).toList,
                 Nil,
@@ -184,14 +184,14 @@ object Main {
     )
   }
 
-  def prepareDispatchTrie(allRoutes: Seq[Routes]): DispatchTrie[Map[String, (Routes, EndpointMetadata[_])]] = {
+  def prepareDispatchTrie(allRoutes: Seq[Routes]): DispatchTrie[Map[String, (Routes, EndpointMetadata[?])]] = {
     val flattenedRoutes = for {
       routes <- allRoutes
       metadata <- routes.caskMetadata.value
     } yield {
       val segments = Util.splitPath(metadata.endpoint.path)
-      val methods = metadata.endpoint.methods.map(_ -> (routes, metadata: EndpointMetadata[_]))
-      val methodMap = methods.toMap[String, (Routes, EndpointMetadata[_])]
+      val methods = metadata.endpoint.methods.map(_ -> (routes, metadata: EndpointMetadata[?]))
+      val methodMap = methods.toMap[String, (Routes, EndpointMetadata[?])]
       val subpath =
         metadata.endpoint.subpath ||
           metadata.entryPoint.argSignatures.exists(_.exists(_.reads.remainingPathSegments))
@@ -233,7 +233,7 @@ object Main {
   }
 
   def defaultHandleError(routes: Routes,
-                         metadata: EndpointMetadata[_],
+                         metadata: EndpointMetadata[?],
                          e: Result.Error,
                          debugMode: Boolean,
                          req: Request)
@@ -252,7 +252,7 @@ object Main {
       if (!debugMode) s"Error $statusCode: ${Status.codesToStatus(statusCode).reason}"
       else ErrorMsgs.formatInvokeError(
         routes,
-        metadata.entryPoint.asInstanceOf[EntryPoint[cask.main.Routes, _]],
+        metadata.entryPoint.asInstanceOf[EntryPoint[cask.main.Routes, ?]],
         e
       )
 
